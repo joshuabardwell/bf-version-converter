@@ -97,6 +97,7 @@ export default function App() {
 
   const empty = !text.trim();
   const converted = res?.status === "converted" && !!res.text;
+  const stale = converted && !!engine.error;  // the latest text failed in the engine: the diff is from before it
   const lines = res?.text ? res.text.replace(/\n$/, "").split("\n").length : 0;
 
   const header = converted && res ? (
@@ -122,9 +123,9 @@ export default function App() {
                         : "Every change followed by its explanation, PRs included"}>
                 {{ minimal: "Minimal", verbose: "Verbose" }[m]}</button>))}
           </span>
-          <button className="btn" onClick={() => download(res.text!)} title="Download as a .txt file">
+          <button className="btn" onClick={() => download(res.text!)} title="Download as a .txt file" disabled={stale}>
             <DownloadSimple size={14} /> .txt</button>
-          <button className="btn primary" onClick={() => copy(res.text!)}>
+          <button className="btn primary" onClick={() => copy(res.text!)} disabled={stale}>
             {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy {lines} lines</>}</button>
           <button className="link" onClick={() => setPicking(true)}
                   title="Pick a line of the converted output, then open a pre-filled GitHub issue">
@@ -180,6 +181,13 @@ export default function App() {
             {" · "}<span className={c.attention ? "amber" : undefined}>{c.attention} need your attention</span>
           </span>) : <span className="hint">{engine.stage ?? "Converts as you paste"}</span>}
       </div>
+
+      {stale && (
+        <div className="banner">
+          <Warning size={16} className="amber" />
+          <span><span className="amber">The converter failed on your latest text, so this result is from before your last change.</span>
+            <span className="muted"> {engine.error?.trim().split("\n").pop()}</span></span>
+        </div>)}
 
       {converted && c.attention > 0 && !editing && (
         <div className="banner">

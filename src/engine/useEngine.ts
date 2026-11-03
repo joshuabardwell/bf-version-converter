@@ -6,7 +6,7 @@ import type { Manifest, OutputMode, Response } from "./protocol";
 
 export interface EngineState {
   stage: string | null;        // loading progress, null once ready
-  error: string | null;
+  error: string | null;        // loading, or the latest conversion failed (response is then the one before)
   manifest: Manifest | null;
   response: Response | null;
   busy: boolean;
@@ -32,7 +32,7 @@ export function useEngine(text: string, src: string | null, dst: string | null, 
   const target = dst || series[series.length - 1]?.series || "";
   useEffect(() => {
     if (!manifest) return;
-    if (!text.trim()) { setResponse(null); setBusy(false); return; }
+    if (!text.trim()) { lastId.current++; setResponse(null); setError(null); setBusy(false); return; }  // and no result in flight lands
     setBusy(true);
     const t = setTimeout(() => {
       const id = ++lastId.current;

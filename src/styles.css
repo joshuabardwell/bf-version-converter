@@ -47,6 +47,8 @@ code, .mono { font-family: var(--mono); }
 button.btn, a.btn { font: 500 12.5px/1 var(--ui); color: var(--text); background: transparent; border: 1px solid var(--n700);
   border-radius: var(--r2); padding: 7px 11px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; text-decoration: none; }
 button.btn:hover, a.btn:hover { background: var(--a900); border-color: var(--a700); }
+button.btn:disabled { opacity: .45; cursor: not-allowed; }
+button.btn:disabled:hover { background: transparent; border-color: var(--n700); }
 button.btn.primary { border-color: var(--accent); color: var(--a300); }
 button.btn.primary:hover { background: var(--a900); }
 button.chip { font: 500 12.5px/1 var(--ui); color: var(--text); background: transparent; border: 1px solid var(--n700);
