@@ -2,6 +2,7 @@
 // the text, the versions or the output mode change, and keeps only the latest answer.
 import { useEffect, useRef, useState } from "react";
 import { convert, engineStatus, onStatus, type Status } from "./client";
+import { latestWins } from "./latest";
 import type { Manifest, OutputMode, Response } from "./protocol";
 
 export interface EngineState {
@@ -23,7 +24,7 @@ export function useEngineStatus(): Status {
 export function useEngine(text: string, src: string | null, dst: string | null, mode: OutputMode,
                           delayMs = 250): EngineState {
   const { stage, error: loadError, manifest } = useEngineStatus();
-  const lastId = useRef(0);
+  const latest = useRef(latestWins());
   const [error, setError] = useState<string | null>(null);
   const [response, setResponse] = useState<Response | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,13 +33,12 @@ export function useEngine(text: string, src: string | null, dst: string | null, 
   const target = dst || series[series.length - 1]?.series || "";
   useEffect(() => {
     if (!manifest) return;
-    if (!text.trim()) { lastId.current++; setResponse(null); setError(null); setBusy(false); return; }  // and no result in flight lands
+    if (!text.trim()) { latest.current.cancel(); setResponse(null); setError(null); setBusy(false); return; }  // and no result in flight lands
     setBusy(true);
     const t = setTimeout(() => {
-      const id = ++lastId.current;
-      convert({ text, src_series: src, dst_series: target, mode }).then(
-        (r) => { if (id === lastId.current) { setResponse(r); setBusy(false); setError(null); } },
-        (e: Error) => { if (id === lastId.current) { setError(e.message); setBusy(false); } });
+      latest.current.run(convert({ text, src_series: src, dst_series: target, mode }),
+                         (r) => { setResponse(r); setBusy(false); setError(null); },
+                         (e) => { setError(e.message); setBusy(false); });
     }, delayMs);
     return () => clearTimeout(t);
   }, [manifest, text, src, target, mode, delayMs]);
