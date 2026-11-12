@@ -100,6 +100,15 @@ export const DiffView = forwardRef<DiffHandle, Props>(function DiffView(p, ref) 
     window.addEventListener("pointerup", up);
   };
   const refit = () => { manual.current = false; fit(); };
+  // text selection stays in the column the pointer was last pressed in (feedback #19): the rows interleave
+  // the two columns, so a native drag or shift-click would otherwise run across both. A press in a note
+  // or a fold lifts the limit.
+  const [selSide, setSelSide] = useState<"left" | "right" | null>(null);
+  const pressed = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    const t = e.target as Element;
+    setSelSide(t.closest(".left, .lnum") ? "left" : t.closest(".right, .rnum") ? "right" : null);
+  };
   // pick mode: the rows a pilot can report, in display order; ↑/↓ move, Enter picks, Esc cancels
   const [hot, setHot] = useState<number | null>(null);
   const pickRows = useMemo(() => p.picking ? [...new Set(shown.flatMap((it) =>
@@ -227,7 +236,8 @@ export const DiffView = forwardRef<DiffHandle, Props>(function DiffView(p, ref) 
                onDoubleClick={refit} role="separator" aria-orientation="vertical"
                aria-valuenow={Math.round(split * 100)} title="Drag to resize · double-click to fit the lines" />)}
         <div className="scroll" ref={scroller}>
-          <div className={`grid${p.rightOnly ? " right-only" : ""}${p.picking ? " picking" : ""}`}>
+          <div className={`grid${p.rightOnly ? " right-only" : ""}${p.picking ? " picking" : ""}${selSide ? ` sel-${selSide}` : ""}`}
+               onMouseDown={pressed}>
             <span ref={probe} className="probe" aria-hidden>{PROBE}</span>
             {shown.map((it: Item, i) => {
               if (it.type === "line") return cells(it.line);

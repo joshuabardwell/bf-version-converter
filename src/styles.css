@@ -117,6 +117,8 @@ textarea.cli.drop { border-color: var(--accent); }
 .grid > .t { color: var(--cli-text); white-space: pre; overflow: hidden; padding-right: 10px; }
 .grid > .n.r { border-left: 1px solid var(--rule); }
 .grid > .t.left { cursor: text; }
+/* selection stays in the column last pressed in (DiffView `selSide`): notes and folds drop out too */
+.grid.sel-left > :not(.left), .grid.sel-right > :not(.right) { user-select: none; }
 /* outcome (src/lib/display.ts tone): row background only; muted rows dim their text */
 .c-changed.left, .c-changed.lnum { background: var(--accent-7); }
 .c-changed.right, .c-changed.rnum { background: var(--accent-14); }
